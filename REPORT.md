@@ -1,23 +1,107 @@
-# PayoutPilot bug-fix report
+# RE\:WIND 2026 — Project Report
 
-The seed files in `data/` and `PAYOUT_RULES.md` were left unchanged.
+**Team / Solo name:** [touch grass]
+**Project / Track:** PayoutPilot — FinTech
+**Repository URL:** [https://github.com/karthik6790/PayoutPilot.git](https://github.com/karthik6790/PayoutPilot.git)
 
-| # | Problem | Root cause | Fix | Test |
-|---|---|---|---|---|
-| 1 | FX conversion produced the wrong USD amount. | `src/ledger.js` divided by the rate even though rates are USD per currency unit. | Multiply source cents by the currency rate and round to cents. | FX conversion test |
-| 2 | Money calculations used floating-point dollar values. | `src/ledger.js` used `parseFloat` and accumulated decimal dollars. | Parse amounts as integer cents and keep calculations in cents. | Integer-cent and half-away rounding test |
-| 3 | Processing fees were far too high. | `src/config.js` configured `feeRate` as `2.9` instead of `0.029`. | Correct the rate and use it in the fee calculation. | Fee percentage test |
-| 4 | Fees were not rounded at the required per-order step. | `src/ledger.js` calculated a decimal fee and rounded only when displaying totals. | Round the 2.9% component per order, then add the 30-cent fixed fee. | Per-order fee rounding test |
-| 5 | Orders near midnight could be assigned to the wrong settlement month. | `src/ledger.js` used the UTC timestamp substring. | Derive the year and month in `America/New_York`. | New York settlement-period test |
-| 6 | Refunds increased seller net instead of reducing it. | `src/ledger.js` added refunds in the net formula. | Calculate net as gross minus fees minus refunds. | Refund sign test |
-| 7 | Retried refund webhooks could be counted more than once. | `src/ledger.js` processed every refund row without checking `refundId`. | Track refund IDs and count each ID once. | Duplicate refund test |
-| 8 | A negative seller balance was not carried forward. | `src/ledger.js` calculated payouts from the current month's net only. | Carry negative balances into later periods and apply them before paying. | Carried-balance test |
-| 9 | The first order page skipped the first page of records. | `src/ledger.js` used `page * pageSize` as the offset. | Use `(page - 1) * pageSize` for one-based pages. | Page-one pagination test |
-| 10 | Orders on the selected end date after midnight were excluded. | `src/ledger.js` compared the timestamp directly to the date-only end value. | Compare the UTC calendar-date portion so the entire end date is included. | Inclusive end-date test |
-| 11 | Two simultaneous payout requests could submit duplicate batches. | `server.js` checked for an existing run before either request had saved it. | Add a per-period in-flight promise in `src/payoutService.js`; concurrent callers await the same run. | Simultaneous payout test |
+## 1. Problem Understanding
 
-## Verification
+PayoutPilot is a payment and seller settlement application that calculates seller earnings, processing fees, refunds and payouts. During testing, we identified issues in financial calculations, refund handling, date filtering, pagination and duplicate payout processing.
 
-Run `npm test`. The test suite contains one regression test for each of the 11 fixes.
+## 2. Bug Fixes
 
-The bank integration remains simulated, as specified by the challenge. No real money is transferred.
+### Bug 01 — Incorrect FX Conversion
+
+- **Problem:** Currency conversion produced incorrect USD amounts.
+- **Root cause:** `src/ledger.js` divided by the exchange rate instead of multiplying.
+- **Fix:** Corrected the conversion formula.
+- **Verification:** FX conversion test passed.
+
+### Bug 02 — Incorrect Money Precision
+
+- **Problem:** Money calculations could produce inaccurate decimal values.
+- **Root cause:** Floating-point calculations were used for currency.
+- **Fix:** Used integer cents and proper rounding.
+- **Verification:** Money conversion and rounding test passed.
+
+### Bug 03 — Incorrect Settlement Time Zone
+
+- **Problem:** Settlement periods could use the wrong date boundaries.
+- **Root cause:** Settlement calculations did not consistently use the required time zone.
+- **Fix:** Applied America/New_York time-zone handling.
+- **Verification:** Settlement period test passed.
+
+### Bug 04 — Incorrect Processing Fee Percentage
+
+- **Problem:** Processing fees were calculated using an incorrect percentage.
+- **Root cause:** The percentage was interpreted incorrectly.
+- **Fix:** Corrected the fee calculation to 2.9%.
+- **Verification:** Processing fee percentage test passed.
+
+### Bug 05 — Incorrect Fee Rounding
+
+- **Problem:** Processing fees could differ due to rounding.
+- **Root cause:** Rounding was not performed separately for each order.
+- **Fix:** Rounded each order's fee before calculating the total.
+- **Verification:** Per-order fee rounding test passed.
+
+### Bug 06 — Incorrect Refund Calculation
+
+- **Problem:** Refunds were not correctly subtracted from seller earnings.
+- **Root cause:** Refund amounts were handled with the wrong sign.
+- **Fix:** Corrected refund subtraction.
+- **Verification:** Refund calculation test passed.
+
+### Bug 07 — Duplicate Refund Processing
+
+- **Problem:** Duplicate refund IDs could be counted more than once.
+- **Root cause:** Refund IDs were not properly deduplicated.
+- **Fix:** Added duplicate refund protection.
+- **Verification:** Duplicate refund ID test passed.
+
+### Bug 08 — Negative Balance Handling
+
+- **Problem:** Negative seller balances were not properly carried forward.
+- **Root cause:** Previous negative balances were not included in the next settlement period.
+- **Fix:** Added negative balance carry-forward.
+- **Verification:** Negative balance test passed.
+
+### Bug 09 — Incorrect Pagination
+
+- **Problem:** Pagination did not start correctly at page one.
+- **Root cause:** The page index calculation was incorrect.
+- **Fix:** Corrected pagination to use one-based page numbering.
+- **Verification:** Pagination test passed.
+
+### Bug 10 — Date Filter Boundary
+
+- **Problem:** Orders on the final selected date could be excluded.
+- **Root cause:** The date filter did not include the complete ending day.
+- **Fix:** Corrected the date boundary handling.
+- **Verification:** Date filter boundary test passed.
+
+### Bug 11 — Duplicate Payout Requests
+
+- **Problem:** Simultaneous payout requests could submit the same settlement period more than once.
+- **Root cause:** Concurrent payout requests were not properly coordinated.
+- **Fix:** Added protection to ensure a settlement period is submitted only once.
+- **Verification:** Simultaneous payout request test passed.
+
+## 3. Testing Summary
+
+- **Test command:** `npm.cmd test`
+- **Test results:** 11 passed, 0 failed.
+- **Existing features checked:**
+  - Dashboard loading and totals.
+  - Payout replay prevention.
+  - Orders date filtering.
+  - Orders pagination.
+  - Payout execution through the simulated bank integration.
+
+## 4. Remaining Issues
+
+No additional issues were identified in the tested scenarios. The bank integration is simulated and is not a live banking integration. The fixes have been tested against the 11 identified bugs, but this does not guarantee that every possible issue has been eliminated.
+
+## 5. Approach and Learning
+
+We inspected the project, identified problems, corrected the relevant code and added automated regression tests. AI tools were used to assist with understanding errors and suggesting fixes. We verified the changes by running the automated tests and manually checking the dashboard, filtering, pagination and payout behaviour.
