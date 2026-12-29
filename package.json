@@ -1,0 +1,14 @@
+{
+  "name": "payoutpilot",
+  "version": "0.9.0",
+  "private": true,
+  "description": "PayoutPilot marketplace payout ledger",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "reset": "node -e \"require('fs').rmSync('data/runs.json',{force:true})\"",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": { "express": "^4.21.2" }
+}

@@ -1,0 +1,37 @@
+[
+  {
+    "refundId": "rf_9001",
+    "orderId": "ord_1001",
+    "amount": "480.00",
+    "createdAt": "2026-11-12T16:00:00Z",
+    "receivedAt": "2026-11-12T16:00:02Z"
+  },
+  {
+    "refundId": "rf_9002",
+    "orderId": "ord_1007",
+    "amount": "29.95",
+    "createdAt": "2026-11-20T10:00:00Z",
+    "receivedAt": "2026-11-20T10:00:01Z"
+  },
+  {
+    "refundId": "rf_9003",
+    "orderId": "ord_1019",
+    "amount": "71.20",
+    "createdAt": "2026-12-10T09:30:00Z",
+    "receivedAt": "2026-12-10T09:30:03Z"
+  },
+  {
+    "refundId": "rf_9003",
+    "orderId": "ord_1019",
+    "amount": "71.20",
+    "createdAt": "2026-12-10T09:30:00Z",
+    "receivedAt": "2026-12-10T09:35:41Z"
+  },
+  {
+    "refundId": "rf_9004",
+    "orderId": "ord_1024",
+    "amount": "20.00",
+    "createdAt": "2026-12-18T14:00:00Z",
+    "receivedAt": "2026-12-18T14:00:02Z"
+  }
+]

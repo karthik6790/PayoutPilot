@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PayoutPilot - Seller Payouts</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>PayoutPilot</h1>
+      <p>Marketplace settlement - all amounts in USD</p>
+    </div>
+    <label>Period <select id="period"></select></label>
+  </header>
+
+  <main>
+    <section class="summary" aria-label="Period summary">
+      <div><span>Gross sales</span><strong id="gross">-</strong></div>
+      <div><span>Processing fees</span><strong id="fees">-</strong></div>
+      <div><span>Refunds</span><strong id="refunds">-</strong></div>
+      <div class="net"><span>Net to sellers</span><strong id="net">-</strong></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Seller payouts</h2>
+        <button type="button" id="run">Run payouts</button>
+      </div>
+      <table>
+        <thead><tr><th scope="col">Seller</th><th scope="col" class="num">Net</th><th scope="col" class="num">Payout</th></tr></thead>
+        <tbody id="payouts"></tbody>
+      </table>
+      <p id="run-msg" class="msg" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Orders</h2>
+        <form id="filter" class="filter">
+          <label>From <input type="date" name="from"></label>
+          <label>To <input type="date" name="to"></label>
+          <button type="submit" class="ghost">Apply</button>
+        </form>
+      </div>
+      <table>
+        <thead><tr><th scope="col">Order</th><th scope="col">Seller</th><th scope="col">Created (UTC)</th><th scope="col" class="num">Amount</th><th scope="col" class="num">USD</th></tr></thead>
+        <tbody id="orders"></tbody>
+      </table>
+      <div class="pager">
+        <button type="button" class="ghost" id="prev">Previous</button>
+        <span id="page-info"></span>
+        <button type="button" class="ghost" id="next">Next</button>
+      </div>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
